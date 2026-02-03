@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Elecciones - Voceros Institucionales</title>
+    <style>
+        /* [ ... ESTILOS CSS EXISTENTES (Omitidos por brevedad) ... ] */
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --disabled: #95a5a6;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 0;
+            box-shadow: var(--shadow);
+            border-radius: 0 0 10px 10px;
+            margin-bottom: 30px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            font-size: 24px;
+            transform: rotate(45deg);
+        }
+
+        .hamburger-menu {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .hamburger-menu:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Nuevo estilo para menú deshabilitado */
+        .hamburger-menu.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            z-index: 1000;
+        }
+
+        .menu-content {
+            position: fixed;
+            top: 0;
+            right: -300px;
+            width: 300px;
+            height: 100%;
+            background: white;
+            padding: 20px;
+            transition: var(--transition);
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+            z-index: 1001;
+        }
+
+        .menu-content.active {
+            right: 0;
+        }
+
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .close-menu {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        .menu-item {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu-item:hover {
+            background: var(--light);
+        }
+
+        .menu-item.active {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        /* Estilos para ítems de menú bloqueados */
+        .menu-item.locked {
+            color: var(--disabled);
+            cursor: default;
+            background: #fafafa;
+        }
+        
+        .menu-item.locked:hover {
+            background: #fafafa;
+        }
+
+        .menu-icon {
+            font-size: 18px;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-title {
+            margin-bottom: 20px;
+            color: var(--primary);
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 10px;
+        }
+
+        .voting-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title > span:first-child {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .candidate-card {
+            border: 2px solid #eee;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: var(--transition);
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .candidate-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .candidate-card.selected {
+            border-color: var(--success);
+            background-color: rgba(39, 174, 96, 0.05);
+        }
+
+        .candidate-card.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .candidate-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background-color: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--disabled);
+            position: relative;
+        }
+
+        .candidate-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .candidate-name {
+            padding: 10px;
+            font-weight: 600;
+            background: var(--light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .edit-name-btn {
+            background: none;
+            border: none;
+            color: var(--secondary);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 2px 5px;
+            border-radius: 3px;
+            transition: var(--transition);
+        }
+
+        .edit-name-btn:hover {
+            background: rgba(52, 152, 219, 0.1);
+        }
+
+        .candidate-actions {
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .upload-btn, .change-photo-btn, .select-btn {
+            padding: 8px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            width: 100%;
+        }
+
+        .upload-btn, .change-photo-btn {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .upload-btn:hover, .change-photo-btn:hover {
+            background: #2980b9;
+        }
+
+        .select-btn {
+            background: var(--success);
+            color: white;
+        }
+
+        .select-btn:hover {
+            background: #219653;
+        }
+
+        .select-btn:disabled {
+            background: var(--disabled);
+            cursor: not-allowed;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            flex: 1;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #219653;
+        }
+
+        .btn-secondary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #c0392b;
+        }
+        
+        .btn-tertiary { 
+            background: var(--secondary);
+            color: white;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            flex: none;
+        }
+        
+        .btn-tertiary:hover {
+            background: #2980b9;
+        }
+
+        .btn:disabled {
+            background: var(--disabled);
+            cursor: not-allowed;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .results-table th, .results-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .results-table th {
+            background: var(--primary);
+            color: white;
+        }
+
+        .results-table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .vote-count {
+            font-weight: bold;
+            color: var(--success);
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            transition: width 0.5s ease;
+        }
+
+        /* Estilos de Modales (incluyendo el nuevo login-modal) */
+        .confirmation-modal, .edit-modal, .image-modal, .manual-vote-modal, .password-modal, .login-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .confirmation-content, .edit-content, .image-content, .manual-vote-content, .password-content, .login-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+        
+        .login-content {
+            max-width: 380px;
+        }
+
+        .confirmation-buttons, .edit-buttons, .image-buttons, .manual-vote-buttons, .password-buttons, .login-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .login-buttons {
+             flex-direction: column;
+        }
+
+        .edit-input, .manual-vote-select, .manual-vote-input, .password-input, .login-select, .login-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            margin-top: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .manual-vote-content label, .password-content label, .login-content label {
+            display: block;
+            text-align: left;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+        
+        .password-content {
+            max-width: 350px;
+        }
+        
+        /* Ajuste de estilos para el login-modal */
+        .login-content .btn-primary {
+            background: var(--primary);
+        }
+        .login-content .btn-primary:hover {
+            background: #23313f;
+        }
+
+        .image-preview {
+            max-width: 100%;
+            max-height: 300px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .compression-info {
+            background: var(--light);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        .compression-slider {
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .quality-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: var(--dark);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: var(--success);
+            color: white;
+            border-radius: 5px;
+            box-shadow: var(--shadow);
+            display: none;
+            z-index: 3000;
+        }
+
+        .toast.warning {
+            background: var(--warning);
+        }
+
+        .toast.error {
+            background: var(--accent);
+        }
+
+        .data-management {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .data-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .data-info {
+            margin-top: 15px;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .file-info {
+            background: var(--light);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .candidates-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .action-buttons, .data-buttons, .confirmation-buttons, .edit-buttons, .image-buttons, .manual-vote-buttons, .password-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon"></span>
+                    <h1>Sistema de Elecciones "E.T Jose Ricardo Guillen"</h1>
+                </div>
+                <button class="hamburger-menu disabled" id="hamburger-menu">☰</button> 
+            </div>
+        </div>
+    </header>
+
+    <div class="menu-overlay"></div>
+    <div class="menu-content">
+        <div class="menu-header">
+            <h2>Menú</h2>
+            <button class="close-menu">×</button>
+        </div>
+        <div class="menu-item active" data-page="voting">
+            <span class="menu-icon">🗳️</span>
+            <span>Votación</span>
+        </div>
+        <div class="menu-item locked" data-page="results" data-locked="true">
+            <span class="menu-icon">📊</span>
+            <span>Recuento de Votos <span class="lock-icon">🔒</span></span>
+        </div>
+        <div class="menu-item locked" data-page="data" data-locked="true">
+            <span class="menu-icon">💾</span>
+            <span>Gestión de Datos <span class="lock-icon">🔒</span></span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page active" id="voting-page">
+            <h2 class="page-title">Elecciones de Voceros Institucionales</h2>
+            
+            <div class="voting-section">
+                <h3 class="section-title">
+                    <span>
+                        <span>👥</span>
+                        Vocero Integrador
+                    </span>
+                </h3>
+                <div class="candidates-grid" id="integrator-candidates">
+                    </div>
+            </div>
+            
+            <div class="voting-section">
+                <h3 class="section-title">
+                    <span>
+                        <span>🔍</span>
+                        Contralor
+                    </span>
+                </h3>
+                <div class="candidates-grid" id="controller-candidates">
+                    </div>
+            </div>
+            
+            <div class="voting-section">
+                <h3 class="section-title">
+                    <span>
+                        <span>🔥</span>
+                        Activista
+                    </span>
+                </h3>
+                <div class="candidates-grid" id="activist-candidates">
+                    </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-secondary" id="clear-btn">Limpiar Campos</button>
+                <button class="btn btn-primary" id="vote-btn" disabled>Confirmar Voto</button>
+            </div>
+        </div>
+
+        <div class="page" id="results-page">
+            <h2 class="page-title">Recuento de Votos</h2>
+            
+            <div class="voting-section">
+                <h3 class="section-title">
+                    <span>
+                        <span>👥</span>
+                        Vocero Integrador
+                    </span>
+                    <button class="btn btn-tertiary" data-position="integrator">➕ Voto Manual</button>
+                </h3>
+                <table class="results-table" id="integrator-results">
+                    <thead>
+                        <tr>
+                            <th>Candidato</th>
+                            <th>Votos</th>
+                            <th>Porcentaje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+            
+            <div class="voting-section">
+                <h3 class="section-title">
+                    <span>
+                        <span>🔍</span>
+                        Contralor
+                    </span>
+                    <button class="btn btn-tertiary" data-position="controller">➕ Voto Manual</button>
+                </h3>
+                <table class="results-table" id="controller-results">
+                    <thead>
+                        <tr>
+                            <th>Candidato</th>
+                            <th>Votos</th>
+                            <th>Porcentaje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+            
+            <div class="voting-section">
+                <h3 class="section-title">
+                    <span>
+                        <span>🔥</span>
+                        Activista
+                    </span>
+                    <button class="btn btn-tertiary" data-position="activist">➕ Voto Manual</button>
+                </h3>
+                <table class="results-table" id="activist-results">
+                    <thead>
+                        <tr>
+                            <th>Candidato</th>
+                            <th>Votos</th>
+                            <th>Porcentaje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="page" id="data-page">
+            <h2 class="page-title">Gestión de Datos del Sistema</h2>
+            
+            <div class="data-management">
+                <h3 class="section-title">
+                    <span>💾</span>
+                    Copias de Seguridad
+                </h3>
+                <p>Gestiona los datos almacenados en el sistema. Puedes exportar una copia de seguridad o restaurar desde un archivo anterior.</p>
+                
+                <div class="data-buttons">
+                    <button class="btn btn-primary" id="export-data">Exportar Datos</button>
+                    <button class="btn btn-secondary" id="import-data">Importar Datos</button>
+                    <button class="btn" id="reset-data" style="background: #e74c3c; color: white;">Restablecer Datos</button>
+                </div>
+                
+                <div class="data-info">
+                    <h4>Información de Almacenamiento:</h4>
+                    <p id="storage-info">Cargando información...</p>
+                </div>
+            </div>
+            
+            <div class="voting-section">
+                <h3 class="section-title">
+                    <span>🖼️</span>
+                    Configuración de Imágenes
+                </h3>
+                <div class="compression-info">
+                    <p><strong>Límite actual de imágenes:</strong> 5MB por archivo</p>
+                    <p><strong>Compresión automática:</strong> Activada (80% calidad)</p>
+                    <p><strong>Formato recomendado:</strong> JPG o PNG</p>
+                </div>
+            </div>
+            
+            <div class="voting-section">
+                <h3 class="section-title">
+                    <span>🔄</span>
+                    Estado del Sistema
+                </h3>
+                <div class="data-buttons">
+                    <button class="btn" id="refresh-data">Actualizar Datos</button>
+                </div>
+                <div class="data-info">
+                    <p id="system-status">Verificando estado del sistema...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="login-modal" id="login-modal">
+        <div class="login-content">
+            <h3>Bienvenido al Sistema de Elecciones</h3>
+            <p>Seleccione su rol e ingrese la contraseña para continuar.</p>
+            
+            <label for="login-select">Rol:</label>
+            <select class="login-select" id="login-select">
+                <option value="user">Usuario (Votante)</option>
+                <option value="admin">Administrador</option>
+                <option value="user2">Usuario2 (Votante2)</option>
+            </select>
+            
+            <label for="login-input">Contraseña:</label>
+            <input type="password" class="login-input" id="login-input" placeholder="Contraseña">
+            
+            <div class="login-buttons">
+                <button class="btn btn-primary" id="start-session">Iniciar Sesión</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="confirmation-modal" id="confirmation-modal">
+        <div class="confirmation-content">
+            <h3>Confirmar Voto</h3>
+            <p>¿Está seguro de que desea confirmar su voto? Esta acción no se puede deshacer.</p>
+            <div class="confirmation-buttons">
+                <button class="btn btn-secondary" id="cancel-vote">Cancelar</button>
+                <button class="btn btn-primary" id="confirm-vote">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="edit-modal" id="edit-modal">
+        <div class="edit-content">
+            <h3>Editar Nombre del Candidato</h3>
+            <input type="text" class="edit-input" id="edit-name-input" placeholder="Ingrese el nuevo nombre">
+            <div class="edit-buttons">
+                <button class="btn btn-secondary" id="cancel-edit">Cancelar</button>
+                <button class="btn btn-primary" id="save-edit">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="image-modal" id="image-modal">
+        <div class="image-content">
+            <h3>Procesar Imagen</h3>
+            <div class="file-info" id="file-info">
+                Cargando información del archivo...
+            </div>
+            <img id="image-preview" class="image-preview" alt="Vista previa">
+            <div class="compression-info">
+                <p>La imagen se comprimirá automáticamente para optimizar el almacenamiento.</p>
+                <div class="quality-label">
+                    <span>Más compresión (menor calidad)</span>
+                    <span>Menos compresión (mejor calidad)</span>
+                </div>
+                <input type="range" class="compression-slider" id="compression-slider" min="50" max="95" value="80">
+                <div class="quality-label">
+                    <span>Calidad: <span id="quality-value">80%</span></span>
+                    <span id="compressed-size">Tamaño estimado: --</span>
+                </div>
+            </div>
+            <div class="image-buttons">
+                <button class="btn btn-secondary" id="cancel-image">Cancelar</button>
+                <button class="btn btn-primary" id="confirm-image">Usar Esta Imagen</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="confirmation-modal" id="reset-modal">
+        <div class="confirmation-content">
+            <h3>Restablecer Datos</h3>
+            <p>¿Está seguro de que desea restablecer todos los datos? Se perderán todos los candidatos, imágenes y resultados de votación. Esta acción no se puede deshacer.</p>
+            <div class="confirmation-buttons">
+                <button class="btn btn-secondary" id="cancel-reset">Cancelar</button>
+                <button class="btn btn-primary" id="confirm-reset" style="background: #e74c3c;">Restablecer</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="manual-vote-modal" id="manual-vote-modal">
+        <div class="manual-vote-content">
+            <h3>Ingresar Voto Manual</h3>
+            <p id="manual-vote-position-name"></p>
+            
+            <label for="manual-vote-select">Candidato:</label>
+            <select class="manual-vote-select" id="manual-vote-select">
+                </select>
+            
+            <label for="manual-vote-input">Cantidad de Votos a Añadir:</label>
+            <input type="number" class="manual-vote-input" id="manual-vote-input" value="1" min="1">
+            
+            <div class="manual-vote-buttons">
+                <button class="btn btn-secondary" id="cancel-manual-vote">Cancelar</button>
+                <button class="btn btn-primary" id="confirm-manual-vote">Añadir Votos</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="password-modal" id="password-modal">
+        <div class="password-content">
+            <h3>Acceso Administrativo</h3>
+            <p>Ingrese la contraseña de administrador para desbloquear las funciones.</p>
+            
+            <label for="password-input">Contraseña:</label>
+            <input type="password" class="password-input" id="password-input" placeholder="Contraseña">
+            
+            <div class="password-buttons">
+                <button class="btn btn-secondary" id="cancel-password">Cancelar</button>
+                <button class="btn btn-primary" id="verify-password">Verificar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // === CONFIGURACIÓN GLOBAL ===
+        const ADMIN_PASSWORD = "04264555774"; // 🔑 CONTRASEÑA DE ADMINISTRADOR
+        const USER_PASSWORD = "33101663";   // 🔑 CONTRASEÑA DE USUARIO
+        const USER2_PASSWORD = "04261207153";
+        const IMAGE_CONFIG = {
+            MAX_FILE_SIZE: 5 * 1024 * 1024, // 5MB
+            DEFAULT_QUALITY: 0.8, // 80% calidad
+            MAX_WIDTH: 800, // Ancho máximo
+            MAX_HEIGHT: 600 // Alto máximo
+        };
+        const positionNames = {
+            integrator: "Vocero Integrador",
+            controller: "Contralor",
+            activist: "Activista"
+        };
+
+        // === ESTADO DE LA APLICACIÓN ===
+        let isLoggedIn = false; // Nuevo: Si el usuario ha iniciado sesión
+        let userRole = null;    // Nuevo: 'admin' o 'user'
+        let isVerified = false; // Estado de verificación de la contraseña (solo para funciones protegidas)
+        let currentEditingCandidate = null;
+        let pendingPageChange = null; 
+
+        // Datos de ejemplo
+        const defaultCandidatesData = {
+            integrator: [
+                { id: 1, name: "María González", image: null },
+                { id: 2, name: "Carlos Rodríguez", image: null },
+                { id: 3, name: "Ana Martínez", image: null },
+                { id: 4, name: "José López", image: null },
+                { id: 5, name: "Laura Sánchez", image: null }
+            ],
+            controller: [
+                { id: 1, name: "Pedro Ramírez", image: null },
+                { id: 2, name: "Sofía Herrera", image: null },
+                { id: 3, name: "Miguel Torres", image: null },
+                { id: 4, name: "Elena Castro", image: null },
+                { id: 5, name: "David Mendoza", image: null }
+            ],
+            activist: [
+                { id: 1, name: "Andrea Rojas", image: null },
+                { id: 2, name: "Fernando Silva", image: null },
+                { id: 3, name: "Gabriela Ortega", image: null },
+                { id: 4, name: "Ricardo Paredes", image: null },
+                { id: 5, name: "Isabel Vargas", image: null }
+            ]
+        };
+
+        const appState = {
+            votes: {
+                integrator: null,
+                controller: null,
+                activist: null
+            },
+            currentImage: {
+                file: null,
+                originalSize: 0,
+                compressedData: null,
+                candidateCard: null
+            },
+            currentManualVotePosition: null,
+            
+            // [ ... MÉTODOS EXISTENTES DE appState ... ]
+            loadCandidates: function() {
+                const savedCandidates = localStorage.getItem('electionCandidates');
+                if (savedCandidates) {
+                    return JSON.parse(savedCandidates);
+                } else {
+                    this.saveCandidates(defaultCandidatesData);
+                    return defaultCandidatesData;
+                }
+            },
+            saveCandidates: function(candidates) {
+                try {
+                    localStorage.setItem('electionCandidates', JSON.stringify(candidates));
+                    return true;
+                } catch (e) {
+                    console.error('Error guardando candidatos:', e);
+                    return false;
+                }
+            },
+            loadResults: function() {
+                const savedResults = localStorage.getItem('electionResults');
+                if (savedResults) {
+                    return JSON.parse(savedResults);
+                } else {
+                    const defaultResults = { integrator: {}, controller: {}, activist: {} };
+                    this.saveResults(defaultResults);
+                    return defaultResults;
+                }
+            },
+            saveResults: function(results) {
+                try {
+                    localStorage.setItem('electionResults', JSON.stringify(results));
+                    return true;
+                } catch (e) {
+                    console.error('Error guardando resultados:', e);
+                    return false;
+                }
+            },
+            loadTempVotes: function() {
+                const savedVotes = localStorage.getItem('tempVotes');
+                return savedVotes ? JSON.parse(savedVotes) : { integrator: null, controller: null, activist: null };
+            },
+            saveTempVotes: function(votes) {
+                try {
+                    localStorage.setItem('tempVotes', JSON.stringify(votes));
+                    return true;
+                } catch (e) {
+                    console.error('Error guardando votos temporales:', e);
+                    return false;
+                }
+            },
+            countVote: function(position, candidateId, count = 1) {
+                const results = this.loadResults();
+                const id = candidateId.toString();
+                
+                if (!results[position][id]) {
+                    results[position][id] = 0;
+                }
+                results[position][id] += count;
+                const success = this.saveResults(results);
+                
+                if (count === 1 && success) {
+                    this.saveTempVotes({ integrator: null, controller: null, activist: null });
+                }
+                return success;
+            },
+            getTotalVotes: function(position) {
+                const results = this.loadResults();
+                return Object.values(results[position]).reduce((total, votes) => total + votes, 0);
+            },
+            exportData: function() {
+                const data = {
+                    candidates: this.loadCandidates(),
+                    results: this.loadResults(),
+                    tempVotes: this.loadTempVotes(),
+                    exportDate: new Date().toISOString()
+                };
+                return JSON.stringify(data, null, 2);
+            },
+            importData: function(jsonData) {
+                try {
+                    const data = JSON.parse(jsonData);
+                    
+                    if (data.candidates) this.saveCandidates(data.candidates);
+                    if (data.results) this.saveResults(data.results);
+                    if (data.tempVotes) this.saveTempVotes(data.tempVotes);
+                    
+                    return true;
+                } catch (e) {
+                    console.error('Error importando datos:', e);
+                    return false;
+                }
+            },
+            resetData: function() {
+                localStorage.removeItem('electionCandidates');
+                localStorage.removeItem('electionResults');
+                localStorage.removeItem('tempVotes');
+                return true;
+            },
+            getStorageInfo: function() {
+                let totalSize = 0;
+                for (let key in localStorage) {
+                    if (localStorage.hasOwnProperty(key)) {
+                        totalSize += localStorage[key].length * 2;
+                    }
+                }
+                
+                return {
+                    totalSize: (totalSize / 1024).toFixed(2) + ' KB',
+                    items: Object.keys(localStorage).length,
+                    candidates: Object.keys(this.loadCandidates()).length,
+                    results: Object.keys(this.loadResults()).length
+                };
+            }
+        };
+
+        // === INICIALIZACIÓN Y FUNCIONES DE LOGIN ===
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const candidatesData = appState.loadCandidates();
+            appState.votes = appState.loadTempVotes();
+            
+            initializeVotingInterface(candidatesData);
+            initializeResultsInterface(candidatesData);
+            initializeEventListeners();
+            updateMenuLockState();
+            openLoginModal(); // Abrir el modal de login al inicio
+        });
+        
+        // **NUEVA FUNCIÓN:** Abrir Modal de Inicio de Sesión
+        function openLoginModal() {
+            document.getElementById('login-modal').style.display = 'flex';
+            document.getElementById('login-select').value = 'user';
+            document.getElementById('login-input').value = '';
+            document.getElementById('login-input').focus();
+            
+            // Bloquear el cuerpo de la página para que el usuario se obligue a iniciar sesión
+            document.body.style.overflow = 'hidden';
+            document.getElementById('hamburger-menu').classList.add('disabled');
+        }
+        
+        // **NUEVA FUNCIÓN:** Iniciar Sesión (Admin o User)
+        function startSession() {
+            const role = document.getElementById('login-select').value;
+            const password = document.getElementById('login-input').value;
+            
+            let correctPassword = false;
+            
+            if (role === 'admin' && password === ADMIN_PASSWORD) {
+                correctPassword = true;
+                userRole = 'admin';
+                isVerified = true; // El admin está verificado por defecto
+            } else if (role === 'user' && password === USER_PASSWORD) {
+                correctPassword = true;
+                userRole = 'user';
+                isVerified = false; // El usuario estándar NO está verificado
+            }
+
+            if (correctPassword) {
+                isLoggedIn = true;
+                document.getElementById('login-modal').style.display = 'none';
+                document.body.style.overflow = ''; // Desbloquear el scroll
+                // El botón del menú se activa inmediatamente al iniciar sesión
+                document.getElementById('hamburger-menu').classList.remove('disabled'); 
+
+                showToast(`Bienvenido como ${userRole === 'admin' ? 'Administrador' : 'Usuario'}`, 'success');
+                
+                // Actualizar la interfaz basada en el rol
+                updateInterfaceForRole(userRole);
+            } else {
+                showToast('Contraseña incorrecta para el rol seleccionado.', 'error');
+            }
+        }
+        
+        // **NUEVA FUNCIÓN:** Adaptar la interfaz según el rol
+        function updateInterfaceForRole(role) {
+            updateMenuLockState(); // Esto maneja los ítems de Recuento y Gestión
+            // El menú hamburguesa ya se desbloqueó en startSession()
+        }
+
+        // === FUNCIONES DE MENÚ Y ACCESO ADMINISTRATIVO ===
+
+        // Inicializar Menu: Modificado para manejar la verificación
+        function initializeMenu() {
+            const closeMenu = document.querySelector('.close-menu');
+            const menuOverlay = document.querySelector('.menu-overlay');
+            const menuContent = document.querySelector('.menu-content');
+            
+            // Función para cerrar el menú
+            function closeMenuFunc() {
+                menuContent.classList.remove('active');
+                setTimeout(() => {
+                    menuOverlay.style.display = 'none';
+                }, 300);
+            }
+            
+            // Función para abrir el menú
+            function openMenuFunc() {
+                menuOverlay.style.display = 'block';
+                setTimeout(() => {
+                    menuContent.classList.add('active');
+                }, 10);
+            }
+            
+            // **MODIFICACIÓN CLAVE AQUÍ**
+            document.getElementById('hamburger-menu').addEventListener('click', function() {
+                if (document.getElementById('hamburger-menu').classList.contains('disabled')) {
+                    showToast('Debe iniciar sesión primero.', 'warning');
+                    return;
+                }
+                
+                // Si el rol es administrador, abrir directamente (SOLUCIÓN)
+                if (userRole === 'admin') {
+                    openMenuFunc();
+                // Si es usuario, solicitar contraseña para abrir el menú
+                } else if (userRole === 'user') {
+                    // Si ya está verificado (por haber puesto la contraseña antes), abrir
+                    if (isVerified) {
+                        openMenuFunc();
+                    } else {
+                        // De lo contrario, pedir contraseña de administrador
+                        // NOTA: Le pasamos openMenuFunc como callback para que se ejecute después de la verificación
+                        openPasswordModal(openMenuFunc);
+                    }
+                }
+            });
+            // FIN DE MODIFICACIÓN CLAVE
+            
+
+            closeMenu.addEventListener('click', closeMenuFunc);
+            menuOverlay.addEventListener('click', closeMenuFunc);
+            
+            // Manejar clics en los ítems del menú
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const pageId = this.dataset.page;
+                    const isLocked = this.dataset.locked === 'true';
+
+                    if (pageId === 'voting') {
+                        switchPage(pageId);
+                        closeMenuFunc();
+                        updateMenuState(pageId);
+                    } else if (isLocked && !isVerified) {
+                        // Si el ítem está bloqueado y el usuario no está verificado, pide la contraseña
+                        pendingPageChange = pageId;
+                        closeMenuFunc();
+                        openPasswordModal(function() {
+                            // Una vez verificado, la función verifyPassword se encargará de navegar
+                        });
+                        
+                    } else {
+                        // Si no está bloqueado (porque es admin o ya se verificó)
+                        switchPage(pageId);
+                        closeMenuFunc();
+                        updateMenuState(pageId);
+                        if (pageId === 'data') {
+                            updateStorageInfo();
+                        }
+                    }
+                });
+            });
+        }
+        
+        // Abrir Modal de Contraseña (Mejorado para manejar el callback de apertura del menú)
+        function openPasswordModal(successCallback = null) {
+            document.getElementById('password-modal').style.display = 'flex';
+            document.getElementById('password-input').value = '';
+            document.getElementById('password-input').focus();
+            
+            // Guardar el callback para ejecutarlo después de la verificación exitosa
+            document.getElementById('verify-password').onclick = function() {
+                if (verifyPassword(successCallback)) {
+                    // Si la verificación fue exitosa, no hace falta hacer nada más aquí
+                }
+            };
+        }
+        
+        // Verificar Contraseña (Ahora acepta un callback)
+        function verifyPassword(successCallback = null) {
+            const password = document.getElementById('password-input').value;
+            
+            if (password === ADMIN_PASSWORD) {
+                isVerified = true;
+                document.getElementById('password-modal').style.display = 'none';
+                showToast('Acceso administrativo concedido', 'success');
+                
+                updateMenuLockState();
+                
+                // Ejecutar el callback pasado (por ejemplo, abrir el menú)
+                if (successCallback) {
+                    successCallback();
+                }
+                
+                // Redirigir a la página pendiente, si existe
+                if (pendingPageChange) {
+                    switchPage(pendingPageChange);
+                    updateMenuState(pendingPageChange);
+                    if (pendingPageChange === 'data') {
+                        updateStorageInfo();
+                    }
+                    pendingPageChange = null;
+                }
+                return true;
+            } else {
+                showToast('Contraseña de Administrador incorrecta', 'error');
+                return false;
+            }
+        }
+        
+        // Actualizar el estado de bloqueo del menú
+        function updateMenuLockState() {
+            const resultItem = document.querySelector('.menu-item[data-page="results"]');
+            const dataItem = document.querySelector('.menu-item[data-page="data"]');
+
+            // Los ítems se desbloquean si el rol es Admin O si se ha verificado el acceso Admin
+            const shouldBeUnlocked = userRole === 'admin' || isVerified;
+
+            if (resultItem) {
+                if (shouldBeUnlocked) {
+                    resultItem.classList.remove('locked');
+                    resultItem.dataset.locked = 'false';
+                    resultItem.querySelector('.lock-icon').innerHTML = '🔓';
+                } else {
+                    resultItem.classList.add('locked');
+                    resultItem.dataset.locked = 'true';
+                    resultItem.querySelector('.lock-icon').innerHTML = '🔒';
+                }
+            }
+            
+            if (dataItem) {
+                if (shouldBeUnlocked) {
+                    dataItem.classList.remove('locked');
+                    dataItem.dataset.locked = 'false';
+                    dataItem.querySelector('.lock-icon').innerHTML = '🔓';
+                } else {
+                    dataItem.classList.add('locked');
+                    dataItem.dataset.locked = 'true';
+                    dataItem.querySelector('.lock-icon').innerHTML = '🔒';
+                }
+            }
+        }
+        
+        // Inicializar event listeners (Ajustado para el nuevo manejo de verifyPassword)
+        function initializeEventListeners() {
+            initializeMenu(); // Inicializar manejo de menú hamburguesa
+
+            // NUEVOS: Eventos para el Modal de Login
+            document.getElementById('start-session').addEventListener('click', startSession);
+            document.getElementById('login-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    startSession();
+                }
+            });
+            
+            // Event Listeners Existentes...
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('btn-tertiary')) {
+                    const position = e.target.dataset.position;
+                    // Solo el Administrador o el Usuario con acceso verificado puede hacer voto manual
+                    if (userRole === 'admin' || isVerified) {
+                       openManualVoteModal(position);
+                    } else {
+                       showToast('Función de Voto Manual solo para Administradores.', 'warning');
+                    }
+                }
+                // Manejo de seleccionar candidato, subir/cambiar imagen, editar nombre (pueden ser usados por el user)
+                if (e.target.classList.contains('select-btn') && !e.target.disabled) {
+                    const card = e.target.closest('.candidate-card');
+                    selectCandidate(card.dataset.position, parseInt(card.dataset.id), card);
+                } else if (e.target.classList.contains('upload-btn') || e.target.classList.contains('change-photo-btn')) {
+                    if (userRole === 'admin' || isVerified) {
+                        openImageSelector(e.target.closest('.candidate-card'));
+                    } else {
+                        showToast('Solo los Administradores pueden cambiar imágenes.', 'warning');
+                    }
+                } else if (e.target.classList.contains('edit-name-btn')) {
+                    if (userRole === 'admin' || isVerified) {
+                        openEditModal(e.target.closest('.candidate-card'));
+                    } else {
+                        showToast('Solo los Administradores pueden editar nombres.', 'warning');
+                    }
+                }
+            });
+            
+            // Botón de limpiar, votar, etc. (mantienen la lógica)
+            document.getElementById('clear-btn').addEventListener('click', clearSelections);
+            document.getElementById('vote-btn').addEventListener('click', function() {
+                document.getElementById('confirmation-modal').style.display = 'flex';
+            });
+            document.getElementById('confirm-vote').addEventListener('click', confirmVote);
+            document.getElementById('cancel-vote').addEventListener('click', function() {
+                document.getElementById('confirmation-modal').style.display = 'none';
+            });
+            document.getElementById('save-edit').addEventListener('click', saveEdit);
+            document.getElementById('cancel-edit').addEventListener('click', function() {
+                document.getElementById('edit-modal').style.display = 'none';
+            });
+            document.getElementById('compression-slider').addEventListener('input', updateImagePreview);
+            document.getElementById('confirm-image').addEventListener('click', confirmImage);
+            document.getElementById('cancel-image').addEventListener('click', function() {
+                document.getElementById('image-modal').style.display = 'none';
+            });
+            
+            // Gestión de Datos (Solo si es Admin o si se ha verificado el acceso)
+            document.getElementById('export-data').addEventListener('click', function() { 
+                if (userRole === 'admin' || isVerified) exportData();
+                else showToast('Acceso denegado. Se requiere ser Administrador.', 'error');
+            });
+            document.getElementById('import-data').addEventListener('click', function() { 
+                if (userRole === 'admin' || isVerified) importData();
+                else showToast('Acceso denegado. Se requiere ser Administrador.', 'error');
+            });
+            document.getElementById('reset-data').addEventListener('click', function() {
+                if (userRole === 'admin' || isVerified) {
+                    document.getElementById('reset-modal').style.display = 'flex';
+                } else {
+                    showToast('Acceso denegado. Se requiere ser Administrador.', 'error');
+                }
+            });
+            document.getElementById('confirm-reset').addEventListener('click', resetData);
+            document.getElementById('cancel-reset').addEventListener('click', function() {
+                document.getElementById('reset-modal').style.display = 'none';
+            });
+            document.getElementById('refresh-data').addEventListener('click', function() {
+                if (userRole === 'admin' || isVerified) {
+                    updateStorageInfo();
+                    showToast('Datos actualizados correctamente');
+                } else {
+                    showToast('Acceso denegado. Se requiere ser Administrador.', 'error');
+                }
+            });
+
+            // Voto Manual
+            document.getElementById('confirm-manual-vote').addEventListener('click', addManualVote);
+            document.getElementById('cancel-manual-vote').addEventListener('click', function() {
+                document.getElementById('manual-vote-modal').style.display = 'none';
+            });
+            
+            // NUEVOS: Eventos para el Modal de Contraseña (ajustados para el nuevo verifyPassword)
+            document.getElementById('cancel-password').addEventListener('click', function() {
+                document.getElementById('password-modal').style.display = 'none';
+                pendingPageChange = null;
+            });
+            // Permitir Enter para verificar
+            document.getElementById('password-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    // Llamar a verifyPassword sin callback, ya que el evento click ya lo maneja
+                    verifyPassword(document.getElementById('verify-password').onclick.successCallback);
+                }
+            });
+        }
+        
+        // [ ... EL RESTO DE FUNCIONES (updateMenuState, switchPage, etc.) se mantienen ... ]
+        
+        // Actualizar el estado activo del menú
+        function updateMenuState(pageId) {
+            document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+            const activeItem = document.querySelector(`.menu-item[data-page="${pageId}"]`);
+            if (activeItem) {
+                activeItem.classList.add('active');
+            }
+        }
+
+        // Cambiar entre páginas
+        function switchPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            document.getElementById(`${pageId}-page`).classList.add('active');
+            
+            if (pageId === 'results') {
+                const candidatesData = appState.loadCandidates();
+                initializeResultsInterface(candidatesData);
+            }
+        }
+
+        // Inicializar la interfaz de votación
+        function initializeVotingInterface(candidatesData) {
+            loadCandidates('integrator', candidatesData.integrator);
+            loadCandidates('controller', candidatesData.controller);
+            loadCandidates('activist', candidatesData.activist);
+            restoreSelections();
+            updateVoteButton();
+        }
+
+        // Cargar candidatos en una sección específica
+        function loadCandidates(position, candidates) {
+            const container = document.getElementById(`${position}-candidates`);
+            container.innerHTML = '';
+            
+            candidates.forEach(candidate => {
+                const card = document.createElement('div');
+                card.className = 'candidate-card';
+                card.dataset.id = candidate.id;
+                card.dataset.position = position;
+                
+                const imageButtons = candidate.image ? 
+                    `<button class="change-photo-btn">Cambiar Foto</button>` : 
+                    `<button class="upload-btn">Seleccionar Imagen</button>`;
+                
+                card.innerHTML = `
+                    <div class="candidate-image">
+                        ${candidate.image ? 
+                            `<img src="${candidate.image}" alt="${candidate.name}">` : 
+                            'Sin imagen'}
+                    </div>
+                    <div class="candidate-name">
+                        <span class="name-text">${candidate.name}</span>
+                        <button class="edit-name-btn">✏️</button>
+                    </div>
+                    <div class="candidate-actions">
+                        ${imageButtons}
+                        <button class="select-btn" ${!candidate.image ? 'disabled' : ''}>Seleccionar</button>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        // Restaurar selecciones previas
+        function restoreSelections() {
+            for (const position in appState.votes) {
+                const candidateId = appState.votes[position];
+                if (candidateId) {
+                    const card = document.querySelector(`.candidate-card[data-position="${position}"][data-id="${candidateId}"]`);
+                    if (card) {
+                        selectCandidate(position, candidateId, card, true);
+                    }
+                }
+            }
+        }
+
+        // Inicializar la interfaz de resultados
+        function initializeResultsInterface(candidatesData) {
+            updateResultsTable('integrator', candidatesData.integrator);
+            updateResultsTable('controller', candidatesData.controller);
+            updateResultsTable('activist', candidatesData.activist);
+        }
+
+        // Actualizar la tabla de resultados para una posición específica
+        function updateResultsTable(position, candidates) {
+            const tbody = document.getElementById(`${position}-results`).querySelector('tbody');
+            tbody.innerHTML = '';
+            
+            const totalVotes = appState.getTotalVotes(position);
+            
+            candidates.forEach(candidate => {
+                const votes = appState.loadResults()[position][candidate.id.toString()] || 0;
+                const percentage = totalVotes > 0 ? ((votes / totalVotes) * 100).toFixed(1) : 0;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${candidate.name}</td>
+                    <td class="vote-count">${votes}</td>
+                    <td>
+                        ${percentage}%
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+        
+        // Abrir Modal de Voto Manual
+        function openManualVoteModal(position) {
+            if (userRole !== 'admin' && !isVerified) {
+                showToast('Acceso restringido. Verifique la contraseña de administrador primero.', 'warning');
+                return;
+            }
+            
+            appState.currentManualVotePosition = position;
+            const candidates = appState.loadCandidates()[position];
+            const selectElement = document.getElementById('manual-vote-select');
+            
+            selectElement.innerHTML = '';
+            candidates.forEach(candidate => {
+                const option = document.createElement('option');
+                option.value = candidate.id;
+                option.textContent = candidate.name;
+                selectElement.appendChild(option);
+            });
+            
+            document.getElementById('manual-vote-position-name').textContent = `Posición: ${positionNames[position]}`;
+            document.getElementById('manual-vote-input').value = 1;
+            document.getElementById('manual-vote-modal').style.display = 'flex';
+        }
+
+        // Añadir Voto Manual
+        function addManualVote() {
+            const position = appState.currentManualVotePosition;
+            const candidateId = parseInt(document.getElementById('manual-vote-select').value);
+            const voteCount = parseInt(document.getElementById('manual-vote-input').value);
+            
+            if (position && candidateId && voteCount > 0) {
+                const success = appState.countVote(position, candidateId, voteCount);
+                
+                document.getElementById('manual-vote-modal').style.display = 'none';
+                
+                if (success) {
+                    showToast(`${voteCount} voto(s) añadidos a ${document.getElementById('manual-vote-select').options[document.getElementById('manual-vote-select').selectedIndex].text}`);
+                    
+                    const candidatesData = appState.loadCandidates();
+                    initializeResultsInterface(candidatesData);
+                } else {
+                    showToast('Error al añadir el voto manual', 'error');
+                }
+            } else {
+                showToast('Seleccione un candidato y una cantidad de votos válida', 'warning');
+            }
+        }
+        
+        // Resto de funciones (openImageSelector, updateImagePreview, selectCandidate, etc.) se mantienen
+        function openImageSelector(card) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    if (file.size > IMAGE_CONFIG.MAX_FILE_SIZE) {
+                        showToast(`La imagen es demasiado grande. Máximo ${IMAGE_CONFIG.MAX_FILE_SIZE / (1024*1024)}MB.`, 'error');
+                        return;
+                    }
+                    appState.currentImage.file = file;
+                    appState.currentImage.candidateCard = card;
+                    appState.currentImage.originalSize = file.size;
+                    showImageModal(file);
+                }
+            };
+            input.click();
+        }
+
+        function showImageModal(file) {
+            const fileInfo = document.getElementById('file-info');
+            const fileSize = (file.size / (1024*1024)).toFixed(2);
+            
+            fileInfo.innerHTML = `
+                <strong>Archivo:</strong> ${file.name}<br>
+                <strong>Tamaño original:</strong> ${fileSize} MB<br>
+                <strong>Tipo:</strong> ${file.type}
+            `;
+            updateImagePreview();
+            document.getElementById('image-modal').style.display = 'flex';
+        }
+
+        function updateImagePreview() {
+            const file = appState.currentImage.file;
+            const quality = document.getElementById('compression-slider').value / 100;
+            document.getElementById('quality-value').textContent = `${document.getElementById('compression-slider').value}%`;
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    
+                    let width = img.width;
+                    let height = img.height;
+                    
+                    if (width > IMAGE_CONFIG.MAX_WIDTH) {
+                        height = (height * IMAGE_CONFIG.MAX_WIDTH) / width;
+                        width = IMAGE_CONFIG.MAX_WIDTH;
+                    }
+                    if (height > IMAGE_CONFIG.MAX_HEIGHT) {
+                        width = (width * IMAGE_CONFIG.MAX_HEIGHT) / height;
+                        height = IMAGE_CONFIG.MAX_HEIGHT;
+                    }
+                    
+                    canvas.width = width;
+                    canvas.height = height;
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    const compressedData = canvas.toDataURL('image/jpeg', quality);
+                    document.getElementById('image-preview').src = compressedData;
+                    
+                    const compressedSize = Math.round((compressedData.length * 3) / 4);
+                    const compressedSizeMB = (compressedSize / (1024*1024)).toFixed(2);
+                    
+                    document.getElementById('compressed-size').textContent = `Tamaño estimado: ${compressedSizeMB} MB`;
+                    appState.currentImage.compressedData = compressedData;
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function confirmImage() {
+            const card = appState.currentImage.candidateCard;
+            const compressedData = appState.currentImage.compressedData;
+            
+            if (compressedData) {
+                const imageContainer = card.querySelector('.candidate-image');
+                imageContainer.innerHTML = `<img src="${compressedData}" alt="Candidato">`;
+                
+                const actionsContainer = card.querySelector('.candidate-actions');
+                actionsContainer.innerHTML = `
+                    <button class="change-photo-btn">Cambiar Foto</button>
+                    <button class="select-btn">Seleccionar</button>
+                `;
+                
+                const success = updateCandidateImage(
+                    card.dataset.position, 
+                    parseInt(card.dataset.id), 
+                    compressedData
+                );
+                
+                document.getElementById('image-modal').style.display = 'none';
+                
+                if (success) {
+                    const originalSize = (appState.currentImage.originalSize / (1024*1024)).toFixed(2);
+                    const compressedSize = (compressedData.length * 3 / 4 / (1024*1024)).toFixed(2);
+                    showToast(`Imagen comprimida: ${originalSize}MB → ${compressedSize}MB`);
+                } else {
+                    showToast('Error al guardar la imagen', 'error');
+                }
+            }
+        }
+
+        function selectCandidate(position, candidateId, card, restoring = false) {
+            const container = card.parentElement;
+            container.querySelectorAll('.candidate-card').forEach(c => {
+                c.classList.remove('selected');
+                if (!c.querySelector('.select-btn').disabled) {
+                    c.querySelector('.select-btn').disabled = false;
+                }
+            });
+            
+            card.classList.add('selected');
+            card.querySelector('.select-btn').disabled = true;
+            appState.votes[position] = candidateId;
+            
+            if (!restoring) {
+                appState.saveTempVotes(appState.votes);
+            }
+            
+            container.querySelectorAll('.candidate-card').forEach(c => {
+                if (c !== card) {
+                    c.classList.add('disabled');
+                    c.querySelector('.select-btn').disabled = true;
+                }
+            });
+            updateVoteButton();
+        }
+
+        function updateCandidateImage(position, candidateId, imageData) {
+            const candidatesData = appState.loadCandidates();
+            const candidate = candidatesData[position].find(c => c.id === candidateId);
+            if (candidate) {
+                candidate.image = imageData;
+                return appState.saveCandidates(candidatesData);
+            }
+            return false;
+        }
+
+        function openEditModal(card) {
+            const nameElement = card.querySelector('.name-text');
+            document.getElementById('edit-name-input').value = nameElement.textContent;
+            document.getElementById('edit-modal').style.display = 'flex';
+            
+            currentEditingCandidate = {
+                card: card,
+                position: card.dataset.position,
+                candidateId: parseInt(card.dataset.id)
+            };
+        }
+
+        function saveEdit() {
+            if (!currentEditingCandidate) return;
+            
+            const newName = document.getElementById('edit-name-input').value.trim();
+            if (newName) {
+                const nameElement = currentEditingCandidate.card.querySelector('.name-text');
+                nameElement.textContent = newName;
+                
+                const success = updateCandidateName(
+                    currentEditingCandidate.position,
+                    currentEditingCandidate.candidateId,
+                    newName
+                );
+                
+                document.getElementById('edit-modal').style.display = 'none';
+                
+                if (success) {
+                    showToast('Nombre actualizado correctamente');
+                } else {
+                    showToast('Error al guardar el nombre', 'error');
+                }
+            }
+        }
+
+        function updateCandidateName(position, candidateId, newName) {
+            const candidatesData = appState.loadCandidates();
+            const candidate = candidatesData[position].find(c => c.id === candidateId);
+            if (candidate) {
+                candidate.name = newName;
+                return appState.saveCandidates(candidatesData);
+            }
+            return false;
+        }
+
+        function updateVoteButton() {
+            const voteBtn = document.getElementById('vote-btn');
+            const { integrator, controller, activist } = appState.votes;
+            
+            if (integrator && controller && activist) {
+                voteBtn.disabled = false;
+            } else {
+                voteBtn.disabled = true;
+            }
+        }
+
+        function clearSelections() {
+            appState.votes = { integrator: null, controller: null, activist: null };
+            appState.saveTempVotes(appState.votes);
+            
+            document.querySelectorAll('.candidate-card').forEach(card => {
+                card.classList.remove('selected', 'disabled');
+                const selectBtn = card.querySelector('.select-btn');
+                if (selectBtn) {
+                    selectBtn.disabled = !card.querySelector('img');
+                }
+            });
+            updateVoteButton();
+            showToast('Selecciones limpiadas');
+        }
+
+        function confirmVote() {
+            let allSuccess = true;
+            for (const position in appState.votes) {
+                if (appState.votes[position]) {
+                    const success = appState.countVote(position, appState.votes[position]);
+                    if (!success) allSuccess = false;
+                }
+            }
+            
+            document.getElementById('confirmation-modal').style.display = 'none';
+            
+            if (allSuccess) {
+                clearSelections();
+                showToast('¡Voto registrado correctamente!');
+                if (document.getElementById('results-page').classList.contains('active')) {
+                    const candidatesData = appState.loadCandidates();
+                    initializeResultsInterface(candidatesData);
+                }
+            } else {
+                showToast('Error al registrar el voto', 'error');
+            }
+        }
+
+        function exportData() {
+            const data = appState.exportData();
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup-elecciones-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Datos exportados correctamente');
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        const success = appState.importData(event.target.result);
+                        if (success) {
+                            const candidatesData = appState.loadCandidates();
+                            initializeVotingInterface(candidatesData);
+                            showToast('Datos importados correctamente');
+                        } else {
+                            showToast('Error al importar los datos', 'error');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        }
+
+        function resetData() {
+            if (userRole !== 'admin' && !isVerified) {
+                document.getElementById('reset-modal').style.display = 'none';
+                showToast('Acceso denegado. Se requiere ser Administrador.', 'error');
+                return;
+            }
+            const success = appState.resetData();
+            document.getElementById('reset-modal').style.display = 'none';
+            
+            if (success) {
+                location.reload();
+            } else {
+                showToast('Error al restablecer los datos', 'error');
+            }
+        }
+
+        function updateStorageInfo() {
+            const storageInfo = appState.getStorageInfo();
+            const storageElement = document.getElementById('storage-info');
+            const statusElement = document.getElementById('system-status');
+            
+            storageElement.innerHTML = `
+                <strong>Tamaño total:</strong> ${storageInfo.totalSize}<br>
+                <strong>Elementos en localStorage:</strong> ${storageInfo.items}<br>
+                <strong>Categorías de candidatos:</strong> ${storageInfo.candidates}<br>
+                <strong>Posiciones con resultados:</strong> ${storageInfo.results}
+            `;
+            
+            statusElement.innerHTML = `
+                <strong>Estado:</strong> Sistema funcionando correctamente<br>
+                <strong>Rol actual:</strong> ${userRole === 'admin' ? 'Administrador' : 'Usuario'}<br>
+                <strong>Última actualización:</strong> ${new Date().toLocaleString()}<br>
+                <strong>Navegador:</strong> ${navigator.userAgent.split(') ')[0].split(' (')[1] || 'Desconocido'}
+            `;
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast';
+            
+            if (type === 'warning') {
+                toast.classList.add('warning');
+            } else if (type === 'error') {
+                toast.classList.add('error');
+            }
+            
+            toast.style.display = 'block';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
